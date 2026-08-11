@@ -13,12 +13,22 @@ interface I18nContextValue {
 const I18nContext = createContext<I18nContextValue | null>(null);
 
 export function I18nProvider({ children }: { children: React.ReactNode }) {
-  const [lang, setLangState] = useState<Language>("zh");
+  // Default = "en" (SSR / crawler / first client render) for the overseas
+  // English audience. Stored / browser language are applied after mount.
+  const [lang, setLangState] = useState<Language>("en");
 
   useEffect(() => {
     const stored = typeof window !== "undefined" ? (localStorage.getItem("lang") as Language | null) : null;
     if (stored === "zh" || stored === "en") {
       setLangState(stored);
+      document.documentElement.lang = stored === "zh" ? "zh-CN" : "en";
+      return;
+    }
+    // No saved preference → Chinese browsers get zh, everyone else keeps en.
+    const browser = typeof navigator !== "undefined" ? navigator.language.toLowerCase() : "";
+    if (browser.startsWith("zh")) {
+      setLangState("zh");
+      document.documentElement.lang = "zh-CN";
     }
   }, []);
 
