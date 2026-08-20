@@ -1,17 +1,13 @@
-import { getRequestContext } from '@cloudflare/next-on-pages';
-import { createKVUtil } from '@/lib/kv';
-import { NextRequest, NextResponse } from 'next/server';
+import { createKVUtil } from '../../../_lib/kv';
 
-export const runtime = 'edge';
+interface Env {
+  "message-kv": KVNamespace;
+}
 
-export async function GET(
-  request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
+export const onRequestGet: PagesFunction<Env> = async (context) => {
   try {
-    const { id } = await params;
-    const { env } = getRequestContext();
-    const kvBinding = (env as Record<string, KVNamespace | undefined>)["message-kv"];
+    const id = context.params.id as string;
+    const kvBinding = context.env["message-kv"];
     if (!kvBinding) {
       throw new Error('KV binding not found; expected "message-kv"');
     }
@@ -21,13 +17,13 @@ export async function GET(
     const result = await kv.getAndDelete(key);
 
     if (result.value === null) {
-      return NextResponse.json(
+      return Response.json(
         { success: false, error: 'Message not found' },
         { status: 404 }
       );
     }
 
-    return NextResponse.json({
+    return Response.json({
       success: true,
       data: {
         id,
@@ -37,9 +33,9 @@ export async function GET(
     });
   } catch (error) {
     console.error('Error retrieving message:', error);
-    return NextResponse.json(
+    return Response.json(
       { success: false, error: 'Failed to retrieve message' },
       { status: 500 }
     );
   }
-}
+};

@@ -1,17 +1,13 @@
-import { getRequestContext } from '@cloudflare/next-on-pages';
-import { createKVUtil } from '@/lib/kv';
-import { NextRequest, NextResponse } from 'next/server';
+import { createKVUtil } from '../../../_lib/kv';
 
-export const runtime = 'edge';
+interface Env {
+  "message-kv": KVNamespace;
+}
 
-export async function GET(
-  request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
+export const onRequestGet: PagesFunction<Env> = async (context) => {
   try {
-    const { id } = await params;
-    const { env } = getRequestContext();
-    const kvBinding = (env as Record<string, KVNamespace | undefined>)["message-kv"];
+    const id = context.params.id as string;
+    const kvBinding = context.env["message-kv"];
     if (!kvBinding) {
       throw new Error('KV binding not found; expected "message-kv"');
     }
@@ -21,7 +17,7 @@ export async function GET(
     const exists = await kv.exists(key);
 
     if (!exists) {
-      return NextResponse.json(
+      return Response.json(
         { success: false, error: 'Message not found' },
         { status: 404 }
       );
@@ -29,7 +25,7 @@ export async function GET(
 
     const result = await kv.getWithMetadata(key);
 
-    return NextResponse.json({
+    return Response.json({
       success: true,
       data: {
         id,
@@ -39,31 +35,27 @@ export async function GET(
     });
   } catch (error) {
     console.error('Error getting message:', error);
-    return NextResponse.json(
+    return Response.json(
       { success: false, error: 'Failed to get message' },
       { status: 500 }
     );
   }
-}
+};
 
-export async function PUT(
-  request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
+export const onRequestPut: PagesFunction<Env> = async (context) => {
   try {
-    const { id } = await params;
-    const { env } = getRequestContext();
-    const kvBinding = (env as Record<string, KVNamespace | undefined>)["message-kv"];
+    const id = context.params.id as string;
+    const kvBinding = context.env["message-kv"];
     if (!kvBinding) {
       throw new Error('KV binding not found; expected "message-kv"');
     }
     const kv = createKVUtil(kvBinding);
 
-    const body = await request.json() as { content?: string; metadata?: Record<string, unknown>; expiration?: number; expirationTtl?: number };
+    const body = await context.request.json() as { content?: string; metadata?: Record<string, unknown>; expiration?: number; expirationTtl?: number };
     const { content, metadata, expiration, expirationTtl } = body;
 
     if (!content) {
-      return NextResponse.json(
+      return Response.json(
         { success: false, error: 'Missing required field: content' },
         { status: 400 }
       );
@@ -73,7 +65,7 @@ export async function PUT(
     const exists = await kv.exists(key);
 
     if (!exists) {
-      return NextResponse.json(
+      return Response.json(
         { success: false, error: 'Message not found' },
         { status: 404 }
       );
@@ -94,27 +86,23 @@ export async function PUT(
       metadata: mergedMetadata,
     });
 
-    return NextResponse.json({
+    return Response.json({
       success: true,
       data: { id },
     });
   } catch (error) {
     console.error('Error updating message:', error);
-    return NextResponse.json(
+    return Response.json(
       { success: false, error: 'Failed to update message' },
       { status: 500 }
     );
   }
-}
+};
 
-export async function DELETE(
-  request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
+export const onRequestDelete: PagesFunction<Env> = async (context) => {
   try {
-    const { id } = await params;
-    const { env } = getRequestContext();
-    const kvBinding = (env as Record<string, KVNamespace | undefined>)["message-kv"];
+    const id = context.params.id as string;
+    const kvBinding = context.env["message-kv"];
     if (!kvBinding) {
       throw new Error('KV binding not found; expected "message-kv"');
     }
@@ -124,7 +112,7 @@ export async function DELETE(
     const exists = await kv.exists(key);
 
     if (!exists) {
-      return NextResponse.json(
+      return Response.json(
         { success: false, error: 'Message not found' },
         { status: 404 }
       );
@@ -132,15 +120,15 @@ export async function DELETE(
 
     await kv.delete(key);
 
-    return NextResponse.json({
+    return Response.json({
       success: true,
       data: { id },
     });
   } catch (error) {
     console.error('Error deleting message:', error);
-    return NextResponse.json(
+    return Response.json(
       { success: false, error: 'Failed to delete message' },
       { status: 500 }
     );
   }
-}
+};

@@ -1,30 +1,29 @@
-import { getRequestContext } from '@cloudflare/next-on-pages';
-import { createKVUtil } from '@/lib/kv';
-import { NextRequest, NextResponse } from 'next/server';
+import { createKVUtil } from '../../_lib/kv';
 
-export const runtime = 'edge';
+interface Env {
+  "message-kv": KVNamespace;
+}
 
 function generatePickupCode(): string {
   return crypto.randomUUID().substring(0, 4).toUpperCase();
 }
 
-export async function GET(request: NextRequest) {
+export const onRequestGet: PagesFunction<Env> = async (context) => {
   try {
-    const { env } = getRequestContext();
-    const kvBinding = (env as Record<string, KVNamespace | undefined>)["message-kv"];
+    const kvBinding = context.env["message-kv"];
     if (!kvBinding) {
       throw new Error('KV binding not found; expected "message-kv"');
     }
     const kv = createKVUtil(kvBinding);
-    
-    const url = new URL(request.url);
+
+    const url = new URL(context.request.url);
     const limit = parseInt(url.searchParams.get('limit') || '100');
     const cursor = url.searchParams.get('cursor') || undefined;
     const prefix = url.searchParams.get('prefix') || undefined;
 
     const result = await kv.list({ limit, cursor, prefix });
 
-    return NextResponse.json({
+    return Response.json({
       success: true,
       data: result.keys.map(entry => ({
         id: entry.key,
@@ -37,27 +36,26 @@ export async function GET(request: NextRequest) {
     });
   } catch (error) {
     console.error('Error listing messages:', error);
-    return NextResponse.json(
+    return Response.json(
       { success: false, error: 'Failed to list messages' },
       { status: 500 }
     );
   }
-}
+};
 
-export async function POST(request: NextRequest) {
+export const onRequestPost: PagesFunction<Env> = async (context) => {
   try {
-    const { env } = getRequestContext();
-    const kvBinding = (env as Record<string, KVNamespace | undefined>)["message-kv"];
+    const kvBinding = context.env["message-kv"];
     if (!kvBinding) {
       throw new Error('KV binding not found; expected "message-kv"');
     }
     const kv = createKVUtil(kvBinding);
 
-    const body = await request.json() as { content?: string; metadata?: Record<string, unknown>; expiration?: number; expirationTtl?: number };
+    const body = await context.request.json() as { content?: string; metadata?: Record<string, unknown>; expiration?: number; expirationTtl?: number };
     const { content, metadata, expiration, expirationTtl } = body;
 
     if (!content) {
-      return NextResponse.json(
+      return Response.json(
         { success: false, error: 'Missing required field: content' },
         { status: 400 }
       );
@@ -73,15 +71,15 @@ export async function POST(request: NextRequest) {
       metadata: metadata ? { ...metadata, createdAt: Date.now() } : { createdAt: Date.now() },
     });
 
-    return NextResponse.json({
+    return Response.json({
       success: true,
       data: { id, key },
     });
   } catch (error) {
     console.error('Error creating message:', error);
-    return NextResponse.json(
+    return Response.json(
       { success: false, error: 'Failed to create message' },
       { status: 500 }
     );
   }
-}
+};
