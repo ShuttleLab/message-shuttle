@@ -7,6 +7,9 @@ export const metadata: Metadata = {
   title: "Send a Message",
   description: "Create a one-time message with a pickup code. The message is deleted the moment it is read.",
   alternates: { canonical: "/send" },
+  // Interactive utility page: keep it usable and linked from the landing
+  // pages, but out of the search index.
+  robots: { index: false, follow: true },
 };
 
 export default function SendLayout({ children }: { children: React.ReactNode }) {

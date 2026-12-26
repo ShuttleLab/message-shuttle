@@ -7,6 +7,9 @@ export const metadata: Metadata = {
   title: "Pick Up a Message",
   description: "Enter a pickup code to read a one-time message. Reading it deletes it permanently.",
   alternates: { canonical: "/pickup" },
+  // Interactive utility page: keep it usable and linked from the landing
+  // pages, but out of the search index.
+  robots: { index: false, follow: true },
 };
 
 export default function PickupLayout({ children }: { children: React.ReactNode }) {
