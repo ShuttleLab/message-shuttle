@@ -4,7 +4,7 @@ export const dynamic = "force-static";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "消息穿梭机 | Message Shuttle",
+    name: "Message Shuttle — Send Burn-After-Reading Messages",
     short_name: "Message Shuttle",
     description: "Secure, private and easy message delivery",
     start_url: "/",

@@ -39,8 +39,9 @@ const structuredData = {
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://msg.shuttlelab.org"),
-  title: "消息穿梭机 | Message Shuttle",
-  description: "安全、私密、便捷的消息传递服务 | Secure, private and easy message delivery",
+  title: "Message Shuttle — Send Burn-After-Reading Messages",
+  description:
+    "Send a secret message with a one-time pickup code. The message is deleted the moment it's read and expires automatically in 24 hours. Free, no signup.",
   alternates: {
     canonical: "/",
   },
@@ -48,17 +49,19 @@ export const metadata: Metadata = {
   //   google: "<paste-google-search-console-verification-code-here>",
   // },
   openGraph: {
-    title: "消息穿梭机 | Message Shuttle",
-    description: "安全、私密、便捷的消息传递服务 | Secure, private and easy message delivery",
+    title: "Message Shuttle — Send Burn-After-Reading Messages",
+    description:
+      "Send a secret message with a one-time pickup code. Deleted on read, auto-expires in 24 hours. Free, no signup.",
     siteName: "Message Shuttle",
     type: "website",
-    locale: "zh_CN",
-    alternateLocale: ["en_US"],
+    locale: "en_US",
+    alternateLocale: ["zh_CN"],
   },
   twitter: {
     card: "summary_large_image",
-    title: "消息穿梭机 | Message Shuttle",
-    description: "安全、私密、便捷的消息传递服务 | Secure, private and easy message delivery",
+    title: "Message Shuttle — Send Burn-After-Reading Messages",
+    description:
+      "Send a secret message with a one-time pickup code. Deleted on read, auto-expires in 24 hours. Free, no signup.",
   },
 };
 

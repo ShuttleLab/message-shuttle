@@ -4,7 +4,7 @@ import { AboutFaq } from "@/components/AboutFaq";
 import { aboutFaqData } from "@/components/AboutFaqData";
 
 export const metadata: Metadata = {
-  title: "About Message Shuttle | 关于消息穿梭机",
+  title: "About Message Shuttle",
   description:
     "Message Shuttle is a free, no-signup tool for sending one-time self-destructing messages. Learn how it works, use cases, and answers to frequent questions.",
   alternates: { canonical: "/about" },
